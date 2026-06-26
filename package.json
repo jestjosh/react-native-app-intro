@@ -1,35 +1,43 @@
 {
   "name": "react-native-app-intro",
-  "version": "1.1.5",
-  "description": "react-native-app-intro is a react native plugin implementing a parallax effect welcome page using base on react-native-swiper , similar to the one found in Google's app like Sheet, Drive, Docs...",
+  "version": "2.0.0",
+  "description": "Standalone React Native onboarding carousel with native paging, parallax slides, and customizable intro controls.",
   "main": "AppIntro.js",
+  "react-native": "AppIntro.js",
+  "types": "index.d.ts",
   "scripts": {
     "test": "node --test __tests__/*.test.js"
   },
+  "files": [
+    "AppIntro.js",
+    "index.d.ts",
+    "components",
+    "README.md",
+    "LICENSE"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jestjosh/react-native-app-intro.git"
   },
   "keywords": [
-    "swiper",
-    "ProductTour",
-    "App",
-    "Intro",
+    "onboarding",
+    "app-intro",
+    "carousel",
+    "pager",
+    "product-tour",
     "ios",
     "android",
     "react-component",
     "react-native"
   ],
-  "author": "",
-  "license": "ISC",
+  "author": "Josh",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/jestjosh/react-native-app-intro/issues"
   },
   "homepage": "https://github.com/jestjosh/react-native-app-intro#readme",
   "dependencies": {
-    "assign-deep": "^1.0.1",
-    "prop-types": "^15.8.1",
-    "react-native-swiper": "^1.6.0"
+    "prop-types": "^15.8.1"
   },
   "peerDependencies": {
     "react": ">=16.8.0",

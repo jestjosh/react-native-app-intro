@@ -1,225 +1,107 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- */
-
-import React, { Component } from 'react';
-import { StyleSheet, Text, View, Alert, Image, Dimensions } from 'react-native';
+import React, { useMemo } from 'react';
+import { Alert, StyleSheet } from 'react-native';
 import AppIntro from 'react-native-app-intro';
-
-const windowsWidth = Dimensions.get('window').width;
-const windowsHeight = Dimensions.get('window').height;
 
 const styles = StyleSheet.create({
   slide: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#9DD6EB',
-    padding: 15,
+    paddingHorizontal: 28,
+    paddingVertical: 32,
   },
   header: {
-    flex: 0.5,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  pic: {
-    width: 75 * 2,
-    height: 63 * 2,
-  },
-  text: {
-    color: '#fff',
-    fontSize: 30,
-    fontWeight: 'bold',
+    flex: 0.56,
+    paddingTop: 48,
   },
   info: {
-    flex: 0.5,
-    alignItems: 'center',
-    padding: 40
+    flex: 0.44,
+    paddingHorizontal: 28,
   },
   title: {
-    color: '#fff',
-    fontSize: 30,
-    paddingBottom: 20,
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: '800',
+    textAlign: 'center',
+    paddingBottom: 12,
   },
   description: {
-    color: '#fff',
-    fontSize: 20,
+    fontSize: 17,
+    lineHeight: 26,
+    textAlign: 'center',
+    opacity: 0.9,
+  },
+  controllText: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  nextButtonText: {
+    fontSize: 24,
+    fontWeight: '800',
+  },
+  dotStyle: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginHorizontal: 4,
+    backgroundColor: 'rgba(255,255,255,0.35)',
+  },
+  activeDotStyle: {
+    width: 28,
+    backgroundColor: '#fff',
   },
 });
 
-class App extends Component {
+const App = () => {
+  const pages = useMemo(() => ([
+    {
+      title: 'Launch faster',
+      description: 'Introduce the core value of your app with focused, swipeable onboarding.',
+      img: require('./img/1/c1.png'),
+      imgStyle: {
+        width: 260,
+        height: 218,
+        resizeMode: 'contain',
+      },
+      backgroundColor: '#0F766E',
+      fontColor: '#FFFFFF',
+      level: 9,
+    },
+    {
+      title: 'Guide decisions',
+      description: 'Use short pages, clear imagery, and soft motion to help new users start.',
+      img: require('./img/2/1.png'),
+      imgStyle: {
+        width: 260,
+        height: 218,
+        resizeMode: 'contain',
+      },
+      backgroundColor: '#334155',
+      fontColor: '#FFFFFF',
+      level: 12,
+    },
+    {
+      title: 'Finish cleanly',
+      description: 'Keep actions simple with skip, next, and done controls that match your brand.',
+      img: require('./img/3/1.png'),
+      imgStyle: {
+        width: 260,
+        height: 218,
+        resizeMode: 'contain',
+      },
+      backgroundColor: '#7C3AED',
+      fontColor: '#FFFFFF',
+      level: 10,
+    },
+  ]), []);
 
-  onSkipBtnHandle = (index) => {
-    Alert.alert('Skip');
-    console.log(index);
-  }
-  doneBtnHandle = () => {
-    Alert.alert('Done');
-  }
-  nextBtnHandle = (index) => {
-    Alert.alert('Next');
-    console.log(index);
-  }
-  onSlideChangeHandle = (index, total) => {
-    console.log(index, total);
-  }
-
-  render() {
-    return (
-      <AppIntro
-        onNextBtnClick={this.nextBtnHandle}
-        onDoneBtnClick={this.doneBtnHandle}
-        onSkipBtnClick={this.onSkipBtnHandle}
-        onSlideChange={this.onSlideChangeHandle}
-      >
-      <View style={[styles.slide,{ backgroundColor: '#fa931d' }]}>
-        <View style={[styles.header, {width: windowsWidth}]}>
-          <View>
-            <Image style={{ width: 75 * 2.5, height: 63 * 2.5 }} source={require('./img/1/c1.png')} />
-          </View>
-          <View style={{
-            position: 'absolute',
-            top: 80,
-            left: 30,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={20}
-          >
-            <Image style={{ width: 46 * 2.5, height: 28 * 2.5 }} source={require('./img/1/c2.png')} />
-          </View>
-          <View style={{
-            position: 'absolute',
-            top: 23,
-            left: 25,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={20}
-          >
-            <Image style={{ width: 109 * 2.5, height: 68 * 2.5 }} source={require('./img/1/c5.png')} />
-          </View>
-          <View style={{
-            position: 'absolute',
-            top: 65,
-            left: 35,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={5}
-          >
-            <Image style={{ width: 23 * 2.5, height: 17 * 2.5 }} source={require('./img/1/c3.png')} />
-          </View>
-        </View>
-        <View style={styles.info}>
-          <View level={10}><Text style={styles.title}>AppIntro</Text></View>
-          <View level={15}><Text style={styles.description}>Pretty Simple Useful in your app tour!</Text></View>
-        </View>
-      </View>
-      <View style={[styles.slide, { backgroundColor: '#a4b602' }]}>
-        <View style={[styles.header, {width: windowsWidth}]}>
-          <View>
-            <Image style={{ width: 75 * 2.5, height: 63 * 2.5 }} source={require('./img/2/1.png')} />
-          </View>
-          <View style={{
-            position: 'absolute',
-            top: 30,
-            left: 40,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={20}
-          >
-            <Image style={{ width: 101 * 2.5, height: 71 * 2.5 }} source={require('./img/2/2.png')} />
-          </View>
-          <View style={{
-            position: 'absolute',
-            top: 10,
-            left: 50,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={-20}
-          >
-            <Image style={{ width: 85 * 2.5, height: 73 * 2.5 }} source={require('./img/2/3.png')} />
-          </View>
-        </View>
-        <View style={styles.info}>
-          <View level={10}><Text style={styles.title}>Title!</Text></View>
-          <View level={15}><Text style={styles.description}>description!</Text></View>
-        </View>
-      </View>
-      <View style={[styles.slide, { backgroundColor: '#406E9F' }]}>
-        <View style={[styles.header, {width: windowsWidth}]}>
-          <View style={{
-            position: 'absolute',
-            top: 20,
-            left: 20,
-            width: windowsWidth,
-            height: windowsHeight,
-          }}
-          >
-            <Image style={{ width: 138 * 2.5, height: 83 * 2.5 }} source={require('./img/3/3.png')} />
-          </View>
-          <View style={{
-            position: 'absolute',
-            top: 25,
-            left: 40,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={-15}
-          >
-            <Image style={{ width: 103 * 2.5, height: 42 * 2.5 }} source={require('./img/3/4.png')} />
-          </View>
-          <View level={10}>
-            <Image style={{ width: 95 * 2.5, height: 55 * 2.5 }} source={require('./img/3/1.png')} />
-          </View>
-          <View style={{
-            position: 'absolute',
-            top: 65,
-            left: 120,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={25}
-          >
-            <Image style={{ width: 47 * 2.5, height: 43 * 2.5 }} source={require('./img/3/2.png')} />
-          </View>
-        </View>
-        <View style={styles.info}>
-          <View level={10}><Text style={styles.title}>Title!</Text></View>
-          <View level={15}><Text style={styles.description}>description!</Text></View>
-        </View>
-      </View>
-      <View style={[styles.slide, { backgroundColor: '#DB4302' }]}>
-        <View style={[styles.header, {width: windowsWidth}]}>
-          <View style={{
-            position: 'absolute',
-            top: 25,
-            left: 55,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={15}
-          >
-            <Image style={{ width: 96 * 2.5, height: 69 * 2.5 }} source={require('./img/4/4.png')} />
-          </View>
-          <View>
-            <Image style={{ width: 50 * 2.5, height: 63 * 2.5 }} source={require('./img/4/1.png')} />
-          </View>
-          <View style={{
-            position: 'absolute',
-            top: 20,
-            left: 70,
-            width: windowsWidth,
-            height: windowsHeight,
-          }} level={20}
-          >
-            <Image style={{ width: 46 * 2.5, height: 98 * 2.5 }} source={require('./img/4/3.png')} />
-          </View>
-        </View>
-        <View style={styles.info}>
-          <View level={10}><Text style={styles.title}>Title!</Text></View>
-          <View level={15}><Text style={styles.description}>description!</Text></View>
-        </View>
-      </View>
-      </AppIntro>
-    );
-  }
-}
+  return (
+    <AppIntro
+      pageArray={pages}
+      customStyles={styles}
+      onSkipBtnClick={(index) => Alert.alert('Skipped', `Stopped on page ${index + 1}`)}
+      onNextBtnClick={(index) => console.log('Next from page', index + 1)}
+      onDoneBtnClick={() => Alert.alert('Done', 'Onboarding complete')}
+      onSlideChange={(index, total) => console.log('Slide', index + 1, 'of', total)}
+    />
+  );
+};
 
 export default App;

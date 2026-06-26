@@ -1,4 +1,3 @@
-import assign from 'assign-deep';
 import PropTypes from 'prop-types'
 import React, { Component } from 'react';
 import {
@@ -6,13 +5,11 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   Animated,
   Dimensions,
   Image,
   Platform,
 } from 'react-native';
-import Swiper from 'react-native-swiper';
 import DoneButton from './components/DoneButton';
 import SkipButton from './components/SkipButton';
 import RenderDots from './components/Dots';
@@ -20,58 +17,101 @@ import RenderDots from './components/Dots';
 const windowsWidth = Dimensions.get('window').width;
 const windowsHeight = Dimensions.get('window').height;
 
+const mergeStyles = (defaultStyles, customStyles = {}) => {
+  const mergedStyles = { ...defaultStyles };
+
+  Object.keys(customStyles || {}).forEach((key) => {
+    const defaultStyle = defaultStyles[key];
+    const customStyle = customStyles[key];
+    const canMerge =
+      defaultStyle &&
+      customStyle &&
+      typeof defaultStyle === 'object' &&
+      typeof customStyle === 'object' &&
+      !Array.isArray(defaultStyle) &&
+      !Array.isArray(customStyle);
+
+    mergedStyles[key] = canMerge ? { ...defaultStyle, ...customStyle } : customStyle;
+  });
+
+  return mergedStyles;
+};
+
 const defaulStyles = {
   header: {
-    flex: 0.5,
+    flex: 0.52,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingTop: 32,
   },
   pic: {
     width: 150,
     height: 150,
   },
   info: {
-    flex: 0.5,
+    flex: 0.48,
     alignItems: 'center',
-    padding: 30,
+    justifyContent: 'flex-start',
+    paddingHorizontal: 32,
+    paddingTop: 8,
   },
   slide: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#9DD6EB',
-    padding: 15,
+    backgroundColor: '#0F172A',
+    paddingHorizontal: 24,
+    paddingVertical: 28,
+  },
+  root: {
+    flex: 1,
+  },
+  pager: {
+    flex: 1,
+  },
+  page: {
+    flex: 1,
+    width: windowsWidth,
+    height: windowsHeight,
   },
   title: {
     color: '#fff',
-    fontSize: 30,
-    paddingBottom: 20,
+    fontSize: 32,
+    lineHeight: 38,
+    fontWeight: '700',
+    paddingBottom: 14,
+    textAlign: 'center',
   },
   description: {
     color: '#fff',
-    fontSize: 20,
+    fontSize: 17,
+    lineHeight: 25,
+    opacity: 0.88,
+    textAlign: 'center',
   },
   controllText: {
     color: '#fff',
-    fontSize: 22,
-    fontWeight: 'bold',
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '600',
   },
   dotStyle: {
     backgroundColor: 'rgba(255,255,255,.3)',
-    width: 13,
-    height: 13,
-    borderRadius: 7,
-    marginLeft: 7,
-    marginRight: 7,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginLeft: 4,
+    marginRight: 4,
     marginTop: 7,
     marginBottom: 7,
   },
   activeDotStyle: {
     backgroundColor: '#fff',
+    width: 24,
   },
   paginationContainer: {
     position: 'absolute',
-    bottom: 25,
+    bottom: 30,
     left: 0,
     right: 0,
     flexDirection: 'row',
@@ -79,27 +119,29 @@ const defaulStyles = {
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'transparent',
+    paddingHorizontal: 20,
   },
   dotContainer: {
-    flex: 0.6,
+    flex: 0.56,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   },
   btnContainer: {
-    flex: 0.2,
+    flex: 0.22,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 50,
+    height: 48,
   },
   nextButtonText: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    fontFamily: 'Arial',
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '700',
   },
   full: {
-    height: 80,
-    width: 100,
+    height: 44,
+    minWidth: 72,
+    paddingHorizontal: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -109,33 +151,96 @@ export default class AppIntro extends Component {
   constructor(props) {
     super(props);
 
-    this.styles = StyleSheet.create(assign({}, defaulStyles, props.customStyles));
+    this.styles = StyleSheet.create(mergeStyles(defaulStyles, props.customStyles));
 
     this.state = {
       skipFadeOpacity: new Animated.Value(1),
       doneFadeOpacity: new Animated.Value(0),
       nextOpacity: new Animated.Value(1),
-      parallax: new Animated.Value(0),
+      parallax: new Animated.Value(windowsWidth * props.defaultIndex),
+      currentIndex: props.defaultIndex,
     };
   }
 
-  onNextBtnClick = (context) => {
-    if (context.state.isScrolling || context.state.total < 2) return;
-    const state = context.state;
-    const diff = (context.props.loop ? 1 : 0) + 1 + context.state.index;
-    let x = 0;
-    if (state.dir === 'x') x = diff * state.width;
-    if (Platform.OS === 'ios') {
-      context.refs.scrollView.scrollTo({ y: 0, x });
-    } else {
-      context.refs.scrollView.setPage(diff);
-      context.onScrollEnd({
-        nativeEvent: {
-          position: diff,
-        },
-      });
+  componentDidMount() {
+    this.updateControlOpacity(this.state.currentIndex, this.getTotal());
+    this.setStatusBarForIndex(this.state.currentIndex);
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.defaultIndex !== this.props.defaultIndex) {
+      this.goToIndex(this.props.defaultIndex, false);
+    } else if (prevProps.pageArray !== this.props.pageArray || prevProps.children !== this.props.children) {
+      this.updateControlOpacity(this.state.currentIndex, this.getTotal());
     }
-    this.props.onNextBtnClick(context.state.index);
+  }
+
+  onNextBtnClick = () => {
+    const total = this.getTotal();
+    if (!total || total < 2) return;
+
+    const nextIndex = Math.min(this.state.currentIndex + 1, total - 1);
+    this.goToIndex(nextIndex, true);
+    this.props.onNextBtnClick(this.state.currentIndex);
+  }
+
+  onScrollEnd = (event) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const nextIndex = Math.round(offsetX / windowsWidth);
+    this.setActiveIndex(nextIndex);
+  }
+
+  setScrollRef = (ref) => {
+    this.scrollView = ref;
+  }
+
+  setActiveIndex = (index) => {
+    const total = this.getTotal();
+    const boundedIndex = Math.max(0, Math.min(index, Math.max(total - 1, 0)));
+
+    if (boundedIndex === this.state.currentIndex) return;
+
+    this.setState({ currentIndex: boundedIndex }, () => {
+      this.updateControlOpacity(boundedIndex, total);
+      this.setStatusBarForIndex(boundedIndex);
+      this.props.onSlideChange(boundedIndex, total);
+    });
+  }
+
+  setStatusBarForIndex = (index) => {
+    if (!this.isToTintStatusBar()) return;
+
+    const page = this.props.pageArray[index];
+    if (page && page.backgroundColor) {
+      StatusBar.setBackgroundColor(this.shadeStatusBarColor(page.backgroundColor, -0.3), false);
+    }
+  }
+
+  goToIndex = (index, animated) => {
+    const total = this.getTotal();
+    const boundedIndex = Math.max(0, Math.min(index, Math.max(total - 1, 0)));
+
+    if (this.scrollView) {
+      this.scrollView.scrollTo({ x: boundedIndex * windowsWidth, y: 0, animated });
+    }
+
+    this.setActiveIndex(boundedIndex);
+  }
+
+  getTotal = () => {
+    if (this.props.pageArray && this.props.pageArray.length > 0) {
+      return this.props.pageArray.length;
+    }
+
+    return React.Children.count(this.props.children);
+  }
+
+  updateControlOpacity = (index, total) => {
+    const isLastPage = total > 0 && index === total - 1;
+
+    this.setDoneBtnOpacity(isLastPage ? 1 : 0);
+    this.setSkipBtnOpacity(isLastPage ? 0 : 1);
+    this.setNextOpacity(isLastPage ? 0 : 1);
   }
 
   setDoneBtnOpacity = (value) => {
@@ -187,22 +292,10 @@ export default class AppIntro extends Component {
     };
   }
 
-  renderPagination = (index, total, context) => {
-    let isDoneBtnShow;
-    let isSkipBtnShow;
-    if (index === total - 1) {
-      this.setDoneBtnOpacity(1);
-      this.setSkipBtnOpacity(0);
-      this.setNextOpacity(0);
-      isDoneBtnShow = true;
-      isSkipBtnShow = false;
-    } else {
-      this.setDoneBtnOpacity(0);
-      this.setSkipBtnOpacity(1);
-      this.setNextOpacity(1);
-      isDoneBtnShow = false;
-      isSkipBtnShow = true;
-    }
+  renderPagination = (index, total) => {
+    const isDoneBtnShow = index === total - 1;
+    const isSkipBtnShow = !isDoneBtnShow;
+
     return (
       <View style={[this.styles.paginationContainer]}>
         {this.props.showSkipButton ? <SkipButton
@@ -222,7 +315,7 @@ export default class AppIntro extends Component {
             {...this.state}
             isDoneBtnShow={isDoneBtnShow}
             styles={this.styles}
-            onNextBtnClick={this.onNextBtnClick.bind(this, context)}
+            onNextBtnClick={this.onNextBtnClick}
             onDoneBtnClick={this.props.onDoneBtnClick} /> :
             <View style={this.styles.btnContainer} />
           }
@@ -262,13 +355,14 @@ export default class AppIntro extends Component {
   }
 
   renderChild = (children, pageIndex, index) => {
+    if (!React.isValidElement(children)) {
+      return children;
+    }
+
     const level = children.props.level || 0;
     const { transform } = this.getTransform(pageIndex, 10, level);
     const root = children.props.children;
-    let nodes = children;
-    if (Array.isArray(root)) {
-      nodes = root.map((node, i) => this.renderChild(node, pageIndex, `${index}_${i}`));
-    }
+    const nodes = React.Children.map(root, (node, i) => this.renderChild(node, pageIndex, `${index}_${i}`));
     let animatedChild = children;
     if (level !== 0) {
       animatedChild = (
@@ -277,11 +371,7 @@ export default class AppIntro extends Component {
         </Animated.View>
       );
     } else {
-      animatedChild = (
-        <View key={index} style={children.props.style}>
-          {nodes}
-        </View>
-      );
+      animatedChild = React.cloneElement(children, { key: index }, nodes);
     }
     return animatedChild;
   }
@@ -303,61 +393,40 @@ export default class AppIntro extends Component {
   }
 
   render() {
-    const childrens = this.props.children;
+    const childrens = React.Children.toArray(this.props.children);
     const { pageArray } = this.props;
     let pages = [];
-    let androidPages = null;
     if (pageArray.length > 0) {
       pages = pageArray.map((page, i) => this.renderBasicSlidePage(i, page));
-    } else {
-      if (Platform.OS === 'ios') {
-        pages = childrens.map((children, i) => this.renderChild(children, i, i));
-      } else {
-        androidPages = childrens.map((children, i) => {
-          const { transform } = this.getTransform(i, -windowsWidth / 3 * 2, 1);
-          pages.push(<View key={i} />);
-          return (
-            <Animated.View key={i} style={[{
-              position: 'absolute',
-              height: windowsHeight,
-              width: windowsWidth,
-              top: 0,
-            }, {
-              ...transform[0],
-            }]}
-            >
-              {this.renderChild(children, i, i)}
-            </Animated.View>
-          );
-        });
-      }
+    } else if (childrens.length > 0) {
+      pages = childrens.map((children, i) => this.renderChild(children, i, i));
     }
-
-    if (this.isToTintStatusBar()) {
-      StatusBar.setBackgroundColor(this.shadeStatusBarColor(this.props.pageArray[0].backgroundColor, -0.3), false);
-    }
+    const total = pages.length;
 
     return (
-      <View>
-        {androidPages}
-        <Swiper
-          loop={false}
-          index={this.props.defaultIndex}
-          renderPagination={this.renderPagination}
-          onMomentumScrollEnd={(e, state) => {
-            if (this.isToTintStatusBar()) {
-              StatusBar.setBackgroundColor(this.shadeStatusBarColor(this.props.pageArray[state.index].backgroundColor, -0.3), false);
-            }
-
-            this.props.onSlideChange(state.index, state.total);
-          }}
+      <View style={this.styles.root}>
+        <Animated.ScrollView
+          ref={this.setScrollRef}
+          style={this.styles.pager}
+          horizontal
+          pagingEnabled
+          bounces={false}
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          contentOffset={{ x: windowsWidth * this.props.defaultIndex, y: 0 }}
+          onMomentumScrollEnd={this.onScrollEnd}
           onScroll={Animated.event(
-            [{ x: this.state.parallax }],
+            [{ nativeEvent: { contentOffset: { x: this.state.parallax } } }],
             { useNativeDriver: false }
           )}
         >
-          {pages}
-        </Swiper>
+          {pages.map((page, index) => (
+            <View key={page.key || index} style={this.styles.page}>
+              {page}
+            </View>
+          ))}
+        </Animated.ScrollView>
+        {total > 0 && this.renderPagination(this.state.currentIndex, total)}
       </View>
     );
   }
@@ -373,6 +442,7 @@ AppIntro.propTypes = {
   onDoneBtnClick: PropTypes.func,
   onNextBtnClick: PropTypes.func,
   pageArray: PropTypes.array,
+  children: PropTypes.node,
   doneBtnLabel: PropTypes.oneOfType([
     PropTypes.string,
     PropTypes.element,
@@ -398,6 +468,7 @@ AppIntro.defaultProps = {
   rightTextColor: '#fff',
   leftTextColor: '#fff',
   pageArray: [],
+  children: null,
   onSlideChange: () => {},
   onSkipBtnClick: () => {},
   onDoneBtnClick: () => {},
@@ -405,6 +476,7 @@ AppIntro.defaultProps = {
   doneBtnLabel: 'Done',
   skipBtnLabel: 'Skip',
   nextBtnLabel: '›',
+  customStyles: {},
   defaultIndex: 0,
   showSkipButton: true,
   showDoneButton: true,
